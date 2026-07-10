@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQ FileConvert</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>SQ FileConvert</h1>
+        <nav>
+            <ul>
+                <li><a href="#">Home</a></li>
+                <li><a href="#">About</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="upload-container">
+            <div class="upload-box" id="uploadBox">
+                <p>Drag &amp; drop your file here</p>
+                <p>or</p>
+                <button class="btn" id="browseBtn" type="button">Browse Files</button>
+                <input type="file" id="fileInput" accept="image/*,.pdf,.txt,text/plain">
+                <p class="file-name" id="fileName"></p>
+            </div>
+        </section>
+
+        <section class="convert-options hidden" id="convertOptions">
+            <p>Convert to:</p>
+            <select id="formatSelect"></select>
+            <button class="btn" id="convertBtn" type="button">Convert</button>
+            <p class="status" id="statusMsg"></p>
+            <div id="downloadArea"></div>
+        </section>
+
+        <section class="unsupported-msg hidden" id="unsupportedMsg">
+            <p>Sorry, this file type isn't supported yet. Currently supported: images (jpg, png, webp, gif, bmp), PDF, and plain text (.txt).</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>SQ FileConvert &mdash; built as a learning project.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="script.js" defer></script>
+</body>
+</html>

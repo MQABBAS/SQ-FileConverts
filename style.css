@@ -1,0 +1,159 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    color: #222;
+}
+
+.hidden {
+    display: none !important;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 0 20px;
+}
+
+h1 {
+    padding: 20px 0;
+}
+
+nav ul {
+    list-style-type: none;
+    overflow: hidden;
+}
+
+nav ul li {
+    float: left;
+}
+
+nav ul li a {
+    display: block;
+    color: #222;
+    text-align: center;
+    padding: 14px 16px;
+    text-decoration: none;
+}
+
+nav ul li a:hover {
+    background-color: #eee;
+}
+
+/* Upload section */
+.upload-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 20px 20px;
+}
+
+.upload-box {
+    width: 100%;
+    max-width: 600px;
+    min-height: 300px;
+    border: 3px dashed #999;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: #666;
+    transition: all 0.2s ease;
+}
+
+.upload-box.dragover {
+    border-color: blue;
+    background-color: #f0f4ff;
+    color: blue;
+}
+
+.upload-box p {
+    margin: 10px 0;
+    font-size: 18px;
+}
+
+.upload-box input[type="file"] {
+    display: none;
+}
+
+.file-name {
+    font-size: 14px !important;
+    font-weight: bold;
+    color: #333;
+    word-break: break-all;
+}
+
+.btn {
+    margin-top: 10px;
+    padding: 10px 20px;
+    background-color: blue;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn:hover {
+    background-color: black;
+}
+
+/* Convert options */
+.convert-options {
+    text-align: center;
+    margin-top: 10px;
+    padding: 0 20px 40px;
+}
+
+.convert-options select {
+    padding: 8px 12px;
+    font-size: 14px;
+    margin: 0 10px;
+    border-radius: 6px;
+    border: 1px solid #999;
+}
+
+.status {
+    margin-top: 15px;
+    font-size: 14px;
+    color: #444;
+}
+
+#downloadArea {
+    margin-top: 15px;
+}
+
+.download-link {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #16a34a;
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.download-link:hover {
+    background-color: #0f7a37;
+}
+
+.unsupported-msg {
+    text-align: center;
+    padding: 0 20px 40px;
+    color: #b91c1c;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #888;
+    font-size: 13px;
+}
