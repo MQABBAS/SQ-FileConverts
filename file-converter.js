@@ -1,3 +1,5 @@
+// File Converter tool: image <-> image (with resize/quality), PDF -> text, text -> PDF.
+
 if (typeof pdfjsLib !== 'undefined') {
     pdfjsLib.GlobalWorkerOptions.workerSrc =
         'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
@@ -13,6 +15,13 @@ const formatSelect = document.getElementById('formatSelect');
 const convertBtn = document.getElementById('convertBtn');
 const statusMsg = document.getElementById('statusMsg');
 const downloadArea = document.getElementById('downloadArea');
+
+const imageOptions = document.getElementById('imageOptions');
+const widthInput = document.getElementById('widthInput');
+const heightInput = document.getElementById('heightInput');
+const lockAspect = document.getElementById('lockAspect');
+const qualityRange = document.getElementById('qualityRange');
+const qualityValue = document.getElementById('qualityValue');
 
 const FORMAT_OPTIONS = {
     image: [
@@ -38,6 +47,8 @@ const EXTENSION_FOR_MIME = {
 
 let currentFile = null;
 let currentCategory = null;
+let naturalWidth = null;
+let naturalHeight = null;
 
 browseBtn.addEventListener('click', () => fileInput.click());
 
@@ -62,14 +73,34 @@ fileInput.addEventListener('change', () => {
 
 convertBtn.addEventListener('click', handleConvert);
 
-function handleFile(file) {
+qualityRange.addEventListener('input', () => {
+    qualityValue.textContent = `${qualityRange.value}%`;
+});
+
+widthInput.addEventListener('input', () => {
+    if (lockAspect.checked && naturalWidth && widthInput.value) {
+        heightInput.value = Math.round((widthInput.value / naturalWidth) * naturalHeight);
+    }
+});
+
+heightInput.addEventListener('input', () => {
+    if (lockAspect.checked && naturalHeight && heightInput.value) {
+        widthInput.value = Math.round((heightInput.value / naturalHeight) * naturalWidth);
+    }
+});
+
+async function handleFile(file) {
     if (!file) return;
 
     currentFile = file;
     currentCategory = detectCategory(file);
     fileNameEl.textContent = file.name;
-    statusMsg.textContent = '';
+    setStatus(statusMsg, '');
     downloadArea.innerHTML = '';
+    widthInput.value = '';
+    heightInput.value = '';
+    naturalWidth = null;
+    naturalHeight = null;
 
     if (currentCategory === 'unsupported') {
         convertOptions.classList.add('hidden');
@@ -80,6 +111,19 @@ function handleFile(file) {
     unsupportedMsg.classList.add('hidden');
     populateFormatSelect(currentCategory);
     convertOptions.classList.remove('hidden');
+    imageOptions.classList.toggle('hidden', currentCategory !== 'image');
+
+    if (currentCategory === 'image') {
+        try {
+            const dims = await getImageDimensions(file);
+            naturalWidth = dims.width;
+            naturalHeight = dims.height;
+            widthInput.placeholder = dims.width;
+            heightInput.placeholder = dims.height;
+        } catch (e) {
+            // If we can't read dimensions, resize inputs just stay optional/blank.
+        }
+    }
 }
 
 function detectCategory(file) {
@@ -102,11 +146,27 @@ function populateFormatSelect(category) {
     });
 }
 
+function getImageDimensions(file) {
+    return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+            resolve({ width: img.naturalWidth, height: img.naturalHeight });
+        };
+        img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error('Could not read image dimensions.'));
+        };
+        img.src = objectUrl;
+    });
+}
+
 async function handleConvert() {
     if (!currentFile) return;
 
     const targetFormat = formatSelect.value;
-    statusMsg.textContent = 'Converting...';
+    setStatus(statusMsg, 'Converting...');
     downloadArea.innerHTML = '';
 
     try {
@@ -114,7 +174,10 @@ async function handleConvert() {
         let downloadName;
 
         if (currentCategory === 'image') {
-            blob = await convertImage(currentFile, targetFormat);
+            const targetWidth = widthInput.value ? parseInt(widthInput.value, 10) : null;
+            const targetHeight = heightInput.value ? parseInt(heightInput.value, 10) : null;
+            const quality = parseInt(qualityRange.value, 10) / 100;
+            blob = await convertImage(currentFile, targetFormat, { width: targetWidth, height: targetHeight, quality });
             downloadName = replaceExtension(currentFile.name, EXTENSION_FOR_MIME[targetFormat]);
         } else if (currentCategory === 'pdf') {
             blob = await convertPdfToText(currentFile);
@@ -124,23 +187,24 @@ async function handleConvert() {
             downloadName = replaceExtension(currentFile.name, 'pdf');
         }
 
-        statusMsg.textContent = 'Done!';
-        showDownloadLink(blob, downloadName);
+        setStatus(statusMsg, 'Done!', 'success');
+        renderDownloadLink(downloadArea, blob, downloadName);
     } catch (err) {
         console.error(err);
-        statusMsg.textContent = 'Something went wrong converting this file.';
+        setStatus(statusMsg, err.message || 'Something went wrong converting this file.', 'error');
     }
 }
 
-function convertImage(file, mimeType) {
+function convertImage(file, mimeType, options) {
+    const { width, height, quality } = options;
     return new Promise((resolve, reject) => {
         const objectUrl = URL.createObjectURL(file);
         const img = new Image();
 
         img.onload = () => {
             const canvas = document.createElement('canvas');
-            canvas.width = img.naturalWidth;
-            canvas.height = img.naturalHeight;
+            canvas.width = width || img.naturalWidth;
+            canvas.height = height || img.naturalHeight;
             const ctx = canvas.getContext('2d');
 
             // JPEG has no transparency channel; fill white first so
@@ -150,13 +214,13 @@ function convertImage(file, mimeType) {
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
             }
 
-            ctx.drawImage(img, 0, 0);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             URL.revokeObjectURL(objectUrl);
 
             canvas.toBlob((blob) => {
                 if (blob) resolve(blob);
                 else reject(new Error('Image conversion produced no output.'));
-            }, mimeType, 0.92);
+            }, mimeType, quality);
         };
 
         img.onerror = () => {
@@ -214,19 +278,6 @@ async function convertTextToPdf(file) {
     });
 
     return doc.output('blob');
-}
-
-function showDownloadLink(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    downloadArea.innerHTML = '';
-
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.textContent = `Download ${filename}`;
-    link.className = 'download-link';
-
-    downloadArea.appendChild(link);
 }
 
 function replaceExtension(name, newExt) {

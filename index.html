@@ -3,52 +3,196 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SQ FileConvert</title>
+    <title>SQ FileConvert — Free Online File Tools</title>
+    <meta name="description" content="Convert images, merge PDFs, extract text, format JSON, generate QR codes and more — free, private, and entirely in your browser.">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header>
-        <h1>SQ FileConvert</h1>
-        <nav>
-            <ul>
-                <li><a href="#">Home</a></li>
-                <li><a href="#">About</a></li>
-                <li><a href="#">Contact</a></li>
-            </ul>
-        </nav>
+    <header class="site-header">
+        <div class="brand">
+            <span class="logo">SQ</span>
+            <div>
+                <h1>SQ FileConvert</h1>
+                <p class="tagline">Fast, private, browser-based file tools — nothing ever leaves your device.</p>
+            </div>
+        </div>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">🌙</button>
     </header>
 
+    <nav class="tool-nav" id="toolNav">
+        <button class="tab-btn active" data-tool="converter" type="button">File Converter</button>
+        <button class="tab-btn" data-tool="pdfmerge" type="button">PDF Merge</button>
+        <button class="tab-btn" data-tool="text" type="button">Text Tools</button>
+        <button class="tab-btn" data-tool="json" type="button">JSON Formatter</button>
+        <button class="tab-btn" data-tool="color" type="button">Color Converter</button>
+        <button class="tab-btn" data-tool="qr" type="button">QR Code</button>
+    </nav>
+
     <main>
-        <section class="upload-container">
-            <div class="upload-box" id="uploadBox">
-                <p>Drag &amp; drop your file here</p>
-                <p>or</p>
-                <button class="btn" id="browseBtn" type="button">Browse Files</button>
-                <input type="file" id="fileInput" accept="image/*,.pdf,.txt,text/plain">
-                <p class="file-name" id="fileName"></p>
+
+        <!-- FILE CONVERTER -->
+        <section class="tool-panel" id="tool-converter">
+            <h2>File Converter</h2>
+            <p class="tool-desc">Convert images between JPG, PNG and WebP (with optional resize/quality), extract text from a PDF, or turn plain text into a PDF.</p>
+
+            <div class="upload-container">
+                <div class="upload-box" id="uploadBox">
+                    <p>Drag &amp; drop your file here</p>
+                    <p>or</p>
+                    <button class="btn" id="browseBtn" type="button">Browse Files</button>
+                    <input type="file" id="fileInput" accept="image/*,.pdf,.txt,text/plain">
+                    <p class="file-name" id="fileName"></p>
+                </div>
             </div>
+
+            <div class="convert-options hidden" id="convertOptions">
+                <div class="image-options hidden" id="imageOptions">
+                    <p class="section-label">Resize (optional)</p>
+                    <div class="image-options-row">
+                        <label>Width <input type="number" id="widthInput" min="1" placeholder="auto"></label>
+                        <label>Height <input type="number" id="heightInput" min="1" placeholder="auto"></label>
+                        <label class="checkbox-label"><input type="checkbox" id="lockAspect" checked> Lock aspect ratio</label>
+                    </div>
+                    <label class="quality-label">
+                        Quality: <span id="qualityValue">92%</span>
+                        <input type="range" id="qualityRange" min="10" max="100" value="92">
+                    </label>
+                </div>
+
+                <p>Convert to:</p>
+                <select id="formatSelect"></select>
+                <button class="btn" id="convertBtn" type="button">Convert</button>
+                <p class="status" id="statusMsg"></p>
+                <div id="downloadArea"></div>
+            </div>
+
+            <section class="unsupported-msg hidden" id="unsupportedMsg">
+                <p>Sorry, this file type isn't supported yet. Currently supported: images (jpg, png, webp, gif, bmp), PDF, and plain text (.txt).</p>
+            </section>
         </section>
 
-        <section class="convert-options hidden" id="convertOptions">
-            <p>Convert to:</p>
-            <select id="formatSelect"></select>
-            <button class="btn" id="convertBtn" type="button">Convert</button>
-            <p class="status" id="statusMsg"></p>
-            <div id="downloadArea"></div>
+        <!-- PDF MERGE -->
+        <section class="tool-panel hidden" id="tool-pdfmerge">
+            <h2>PDF Merge</h2>
+            <p class="tool-desc">Combine multiple PDF files into a single document, in the order you add them.</p>
+
+            <div class="upload-container">
+                <div class="upload-box" id="pdfMergeBox">
+                    <p>Drag &amp; drop PDF files here</p>
+                    <p>or</p>
+                    <button class="btn" id="pdfMergeBrowseBtn" type="button">Browse Files</button>
+                    <input type="file" id="pdfMergeInput" accept="application/pdf" multiple>
+                </div>
+            </div>
+
+            <ul class="file-list" id="pdfMergeList"></ul>
+
+            <div class="tool-actions">
+                <button class="btn" id="pdfMergeBtn" type="button">Merge PDFs</button>
+                <button class="btn btn-secondary" id="pdfMergeClearBtn" type="button">Clear</button>
+            </div>
+            <p class="status" id="pdfMergeStatus"></p>
+            <div id="pdfMergeDownloadArea"></div>
         </section>
 
-        <section class="unsupported-msg hidden" id="unsupportedMsg">
-            <p>Sorry, this file type isn't supported yet. Currently supported: images (jpg, png, webp, gif, bmp), PDF, and plain text (.txt).</p>
+        <!-- TEXT TOOLS -->
+        <section class="tool-panel hidden" id="tool-text">
+            <h2>Text Tools</h2>
+            <p class="tool-desc">Paste or type text below, then transform it in place.</p>
+
+            <textarea id="textToolsInput" class="tool-textarea" rows="10" placeholder="Paste or type your text here..."></textarea>
+
+            <p class="stats" id="textStats">0 characters · 0 words · 0 lines</p>
+
+            <div class="tool-actions">
+                <button class="btn btn-secondary" id="btnUpper" type="button">UPPERCASE</button>
+                <button class="btn btn-secondary" id="btnLower" type="button">lowercase</button>
+                <button class="btn btn-secondary" id="btnTitle" type="button">Title Case</button>
+                <button class="btn btn-secondary" id="btnSentence" type="button">Sentence case</button>
+            </div>
+            <div class="tool-actions">
+                <button class="btn btn-secondary" id="btnB64Encode" type="button">Encode Base64</button>
+                <button class="btn btn-secondary" id="btnB64Decode" type="button">Decode Base64</button>
+                <button class="btn btn-secondary" id="btnTextCopy" type="button">Copy</button>
+                <button class="btn btn-secondary" id="btnTextClear" type="button">Clear</button>
+            </div>
+            <p class="status" id="textToolsStatus"></p>
         </section>
+
+        <!-- JSON FORMATTER -->
+        <section class="tool-panel hidden" id="tool-json">
+            <h2>JSON Formatter</h2>
+            <p class="tool-desc">Paste JSON below to validate, beautify, or minify it.</p>
+
+            <textarea id="jsonInput" class="tool-textarea" rows="12" placeholder='{ "example": "paste your JSON here" }'></textarea>
+
+            <div class="tool-actions">
+                <button class="btn" id="jsonFormatBtn" type="button">Format</button>
+                <button class="btn btn-secondary" id="jsonMinifyBtn" type="button">Minify</button>
+                <button class="btn btn-secondary" id="jsonCopyBtn" type="button">Copy</button>
+                <button class="btn btn-secondary" id="jsonClearBtn" type="button">Clear</button>
+            </div>
+            <p class="status" id="jsonStatus"></p>
+        </section>
+
+        <!-- COLOR CONVERTER -->
+        <section class="tool-panel hidden" id="tool-color">
+            <h2>Color Converter</h2>
+            <p class="tool-desc">Pick a color or type a hex code to get its RGB and HSL values.</p>
+
+            <div class="color-tool">
+                <input type="color" id="colorPicker" value="#3366ff">
+                <input type="text" id="hexInput" class="hex-input" value="#3366FF" spellcheck="false">
+            </div>
+
+            <div class="color-outputs">
+                <div class="color-output-row">
+                    <span>RGB:</span> <code id="rgbOutput">rgb(51, 102, 255)</code>
+                    <button class="btn-copy" data-copy-target="rgbOutput" type="button">Copy</button>
+                </div>
+                <div class="color-output-row">
+                    <span>HSL:</span> <code id="hslOutput">hsl(225, 100%, 60%)</code>
+                    <button class="btn-copy" data-copy-target="hslOutput" type="button">Copy</button>
+                </div>
+            </div>
+            <p class="status" id="colorStatus"></p>
+        </section>
+
+        <!-- QR CODE -->
+        <section class="tool-panel hidden" id="tool-qr">
+            <h2>QR Code Generator</h2>
+            <p class="tool-desc">Turn any text or URL into a downloadable QR code.</p>
+
+            <input type="text" id="qrText" class="qr-input" placeholder="Enter text or a URL...">
+            <div class="tool-actions">
+                <button class="btn" id="qrGenerateBtn" type="button">Generate</button>
+            </div>
+
+            <p class="status" id="qrStatus"></p>
+            <div class="qr-canvas-wrap">
+                <canvas id="qrCanvas" class="hidden"></canvas>
+            </div>
+            <div id="qrDownloadArea"></div>
+        </section>
+
     </main>
 
     <footer>
-        <p>SQ FileConvert &mdash; built as a learning project.</p>
+        <p>SQ FileConvert &mdash; built as a learning project. All conversions happen locally in your browser.</p>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-    <script src="script.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+
+    <script src="main.js" defer></script>
+    <script src="file-converter.js" defer></script>
+    <script src="pdf-merge.js" defer></script>
+    <script src="text-tools.js" defer></script>
+    <script src="json-tool.js" defer></script>
+    <script src="color-tool.js" defer></script>
+    <script src="qr-tool.js" defer></script>
 </body>
 </html>
